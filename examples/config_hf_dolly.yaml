@@ -1,0 +1,54 @@
+# Databricks Dolly Dataset Configuration
+
+# Model Configuration  
+model_name: "meta-llama/Llama-2-7b-chat-hf"
+max_length: 2048
+
+# LoRA Configuration
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.1
+lora_target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+
+# Training Configuration
+output_dir: "./output/llama2-dolly"
+num_train_epochs: 2
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.1
+logging_steps: 20
+save_steps: 1000
+eval_steps: 1000
+save_total_limit: 2
+eval_strategy: "steps"
+
+# Data Configuration - Dolly Dataset
+dataset_name: "dolly"
+data_path: "databricks/databricks-dolly-15k"
+dataset_config: null
+train_split: "train"
+eval_split: null  # Will auto-split from train
+
+# Data source options
+cache_dir: "./cache/dolly"
+use_auth_token: false
+
+# DeepSpeed Configuration for larger model
+deepspeed_config: "./configs/deepspeed_stage3.json"
+
+# Logging Configuration
+use_wandb: true
+wandb_project: "unipeft-dolly"
+wandb_run_name: "llama2-7b-dolly-experiment"
+
+# Hardware Configuration
+fp16: false
+bf16: true  # Better for newer hardware
+dataloader_num_workers: 4

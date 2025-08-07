@@ -1,0 +1,61 @@
+# UniPEFT Simple Test Configuration
+
+# Model Configuration
+model:
+  model_name: "microsoft/DialoGPT-small"  # 使用更小的模型进行测试
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"
+
+# Dataset Configuration
+dataset:
+  dataset_name: "alpaca-gpt4"
+  data_path: "vicgalle/alpaca-gpt4"
+  max_length: 256  # 减少序列长度
+  train_size: 100   # 只使用100个样本进行测试
+  eval_size: 20
+  cache_dir: "./cache"
+
+# PEFT Configuration
+peft:
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.1
+  target_modules: ["c_attn", "c_proj"]
+  bias: "none"
+
+# Training Configuration
+training:
+  output_dir: "./outputs/test"
+  epochs: 1  # 只训练1个epoch
+  batch_size: 1
+  eval_batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 2e-4
+  weight_decay: 0.01
+  warmup_steps: 10
+  logging_steps: 5
+  save_steps: 50
+  eval_steps: 50
+  eval_strategy: "steps"
+  save_strategy: "steps"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  num_workers: 1
+  fp16: true
+  gradient_checkpointing: true
+  group_by_length: false
+
+# DeepSpeed Configuration (可选)
+deepspeed:
+  enabled: false  # 先测试不使用DeepSpeed
+
+# Logging and monitoring
+wandb:
+  enabled: false  # 禁用wandb进行测试
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/training.log"

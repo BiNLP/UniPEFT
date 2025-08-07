@@ -1,0 +1,116 @@
+# UniPEFT Configuration File
+
+# Mode# Data Configuration
+dataset_name: "alpaca"  # Dataset type: alpaca, conversation, custom, huggingface, alpaca-gpt4, dolly, oasst1, wizardlm
+data_path: "./examples/sample_data.json"  # Local path or HuggingFace dataset name
+dataset_config: null  # Dataset configuration for HuggingFace datasets (e.g., "en" for multilingual datasets)
+train_split: "train"  # Training split name
+eval_split: "validation"  # Evaluation split name (null to disable evaluation)
+
+# Data source specific options
+cache_dir: "./cache"  # Cache directory for HuggingFace datasets
+use_auth_token: false  # Use HuggingFace authentication token for private datasets
+
+# Custom dataset field mapping (only for custom dataset type)
+instruction_key: "instruction"  # Field name for instructions
+input_key: "input"  # Field name for input context
+output_key: "output"  # Field name for expected outputfiguration
+model_name: "Qwen/Qwen2.5-7B-Instruct"  # Model name from HuggingFace
+model_path: null  # Local path to model (optional)
+tokenizer_path: null  # Local path to tokenizer (optional)
+max_length: 2048  # Maximum sequence length
+
+# LoRA Configuration
+lora_r: 16  # LoRA rank
+lora_alpha: 32  # LoRA alpha parameter
+lora_dropout: 0.1  # LoRA dropout rate
+lora_target_modules:  # Target modules for LoRA (null for auto-detection)
+  - "q_proj"
+  - "k_proj" 
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+# Training Configuration
+output_dir: "./output"  # Output directory for checkpoints
+num_train_epochs: 3  # Number of training epochs
+per_device_train_batch_size: 4  # Training batch size per device
+per_device_eval_batch_size: 4  # Evaluation batch size per device
+gradient_accumulation_steps: 4  # Gradient accumulation steps
+learning_rate: 2.0e-4  # Learning rate
+weight_decay: 0.01  # Weight decay
+warmup_ratio: 0.1  # Warmup ratio
+logging_steps: 10  # Logging frequency
+save_steps: 500  # Save checkpoint frequency
+eval_steps: 500  # Evaluation frequency
+save_total_limit: 3  # Maximum number of checkpoints to keep
+eval_strategy: "steps"  # Evaluation strategy: "steps" or "epoch"
+
+# Data Configuration
+dataset_name: "alpaca"  # Dataset name (used by DataProcessorFactory)
+data_path: "./data/alpaca_data.json"  # Path to training data
+train_split: "train"  # Training split name
+eval_split: "validation"  # Evaluation split name (null to disable evaluation)
+
+# DeepSpeed Configuration (optional)
+deepspeed_config: null  # Path to DeepSpeed config file
+# Example: "./configs/deepspeed_stage2.json"
+
+# Logging Configuration
+use_wandb: true  # Enable Weights & Biases logging
+wandb_project: "unipeft-finetune"  # W&B project name
+wandb_run_name: null  # W&B run name (auto-generated if null)
+
+# Hardware Configuration
+fp16: true  # Enable FP16 training
+bf16: false  # Enable BF16 training (recommended for newer hardware)
+dataloader_num_workers: 4  # Number of dataloader workers
+
+# Example configurations for different data sources:
+
+# Local file examples:
+# dataset_name: "alpaca"
+# data_path: "./data/alpaca_data.json"
+
+# dataset_name: "conversation" 
+# data_path: "./data/conversations.jsonl"
+
+# dataset_name: "custom"
+# data_path: "./data/my_data.csv"
+# instruction_key: "question"
+# output_key: "answer"
+
+# HuggingFace dataset examples:
+# dataset_name: "alpaca-gpt4"
+# data_path: "vicgalle/alpaca-gpt4"
+
+# dataset_name: "dolly"
+# data_path: "databricks/databricks-dolly-15k"
+
+# dataset_name: "wizardlm"
+# data_path: "WizardLM/WizardLM_evol_instruct_V2_196k"
+
+# dataset_name: "huggingface"
+# data_path: "your-username/your-custom-dataset"
+# dataset_config: "subset_name"  # if needed
+
+# For instruction-following datasets:
+# per_device_train_batch_size: 8
+# gradient_accumulation_steps: 2
+# fp16: true
+
+# For large models (> 7B parameters):
+# per_device_train_batch_size: 2
+# gradient_accumulation_steps: 8
+# bf16: true  # if supported
+# deepspeed_config: "./configs/deepspeed_stage3.json"
+
+# For instruction-following datasets:
+# dataset_name: "alpaca"
+# max_length: 2048
+
+# For conversation datasets:
+# dataset_name: "conversation"
+# max_length: 4096

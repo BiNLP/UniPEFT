@@ -1,0 +1,45 @@
+# Sample Configuration for Small Model Fine-tuning
+
+# Model Configuration
+model_name: "Qwen/Qwen2.5-1.5B-Instruct"
+max_length: 1024
+
+# LoRA Configuration
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.1
+lora_target_modules:
+  - "q_proj"
+  - "k_proj" 
+  - "v_proj"
+  - "o_proj"
+
+# Training Configuration
+output_dir: "./output/qwen-1.5b-sample"
+num_train_epochs: 2
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 2
+learning_rate: 5.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.1
+logging_steps: 5
+save_steps: 100
+eval_steps: 100
+save_total_limit: 2
+eval_strategy: "steps"
+
+# Data Configuration
+dataset_name: "alpaca"
+data_path: "./examples/sample_data.json"
+train_split: "train"
+eval_split: "validation"
+
+# Hardware Configuration
+fp16: true
+bf16: false
+dataloader_num_workers: 2
+
+# Logging Configuration
+use_wandb: false  # Disabled for quick testing
+wandb_project: "unipeft-sample-test"

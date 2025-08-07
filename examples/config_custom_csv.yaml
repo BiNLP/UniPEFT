@@ -1,0 +1,59 @@
+# Custom CSV Dataset Configuration
+
+# Model Configuration
+model_name: "microsoft/DialoGPT-medium"
+max_length: 1024
+
+# LoRA Configuration
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.1
+lora_target_modules:
+  - "attn.c_attn"
+  - "attn.c_proj"
+  - "mlp.c_fc"
+  - "mlp.c_proj"
+
+# Training Configuration
+output_dir: "./output/dialogpt-custom"
+num_train_epochs: 5
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 2
+learning_rate: 5.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.1
+logging_steps: 5
+save_steps: 200
+eval_steps: 200
+save_total_limit: 3
+eval_strategy: "steps"
+
+# Data Configuration - Custom CSV file
+dataset_name: "custom"
+data_path: "./data/my_qa_dataset.csv"  # Your custom CSV file
+dataset_config: null
+train_split: "train"
+eval_split: "validation"
+
+# Custom field mapping for CSV
+instruction_key: "question"    # Column name for questions
+input_key: "context"          # Column name for context (optional)
+output_key: "answer"          # Column name for answers
+
+# Data source options
+cache_dir: "./cache/custom"
+use_auth_token: false
+
+# No DeepSpeed for smaller model
+deepspeed_config: null
+
+# Logging Configuration
+use_wandb: false  # Disabled for quick testing
+wandb_project: "unipeft-custom"
+wandb_run_name: null
+
+# Hardware Configuration
+fp16: true
+bf16: false
+dataloader_num_workers: 2
