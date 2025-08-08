@@ -1,0 +1,77 @@
+# 增量训练SFT配置文件 - Street-Reasoning数据集 (保守策略)
+# 冻结embedding和前4层，适合初次尝试
+
+# Model Configuration
+model:
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"
+
+# Dataset Configuration  
+dataset:
+  dataset_name: "street"
+  data_path: "/home/chenzhb/Workspaces/Datasets/Street-Reasoning-SFT/all"
+  max_length: 2048
+  dataset_config: null
+  train_split: "train"
+  eval_split: "dev"  # 使用验证集
+  cache_dir: null
+  token: false
+
+# 增量训练配置 - 保守策略
+incremental:
+  freeze_layers: 
+    - "model.embed_tokens"     # 冻结词嵌入
+    - "model.layers.0"         # 冻结前4层transformer
+    - "model.layers.1"
+    - "model.layers.2"
+    - "model.layers.3"
+  layer_lr_decay: 1.0
+  progressive_unfreezing: false
+
+# Training Configuration
+training:
+  output_dir: "./output/Qwen2.5-1.5B-street-incremental-conservative"
+  epochs: 3
+  batch_size: 2
+  eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 1e-5  # 稍大的学习率，因为冻结了部分层
+  weight_decay: 0.01
+  warmup_steps: 100
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200  # 恢复评估步数
+  save_total_limit: 5
+  eval_strategy: "steps"  # 恢复评估策略
+  save_strategy: "steps"
+  load_best_model_at_end: true  # 恢复最佳模型加载
+  metric_for_best_model: "eval_loss"  # 恢复评估指标
+  greater_is_better: false  # 恢复评估方向
+  num_workers: 4
+  fp16: true
+  gradient_checkpointing: true
+  group_by_length: true
+  resume_from_checkpoint: null
+
+# DeepSpeed配置
+deepspeed:
+  enabled: true
+  config_file: "./ds_config/deepspeed_incremental_sft.json"
+
+# Wandb配置
+wandb:
+  enabled: true
+  project: "UniPEFT"
+  run_name: "Qwen2.5-1.5B-street-incremental-conservative"
+  tags: 
+    - "incremental-sft"
+    - "qwen2.5"
+    - "street-reasoning"
+    - "conservative"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: null

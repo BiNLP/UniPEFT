@@ -2,7 +2,7 @@
 
 # Model Configuration
 model:
-  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-7B-Instruct"
   cache_dir: "./cache"
   torch_dtype: "float16"
   device_map: "auto"  # 注意：分布式训练时会自动禁用此设置
@@ -20,8 +20,8 @@ dataset:
 
 # PEFT Configuration
 peft:
-  lora_r: 16
-  lora_alpha: 32
+  lora_r: 32
+  lora_alpha: 64
   lora_dropout: 0.1
   target_modules:
     - "q_proj"

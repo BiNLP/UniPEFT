@@ -1,0 +1,82 @@
+# 增量训练SFT配置文件 - Street-Reasoning数据集
+# 基于现有LoRA配置改为全参数微调
+
+# Model Configuration
+model:
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"  # 注意：分布式训练时会自动禁用此设置
+
+# Dataset Configuration  
+dataset:
+  dataset_name: "street-reasoning-sft"
+  data_path: "/home/chenzhb/Workspaces/Datasets/Street-Reasoning-SFT/all"
+  max_length: 2048
+  dataset_config: null
+  train_split: "train"
+  eval_split: null  # This dataset only has train split
+  cache_dir: null
+  token: false
+
+# 增量训练特有配置
+incremental:
+  # 冻结部分层以避免灾难性遗忘（可选）
+  freeze_layers: 
+    - "model.embed_tokens"  # 冻结词嵌入层
+    # - "model.layers.0"    # 冻结第0层transformer层
+    # - "model.layers.1"    # 冻结第1层transformer层
+    # - "model.norm"        # 冻结最终的layer norm
+    # - "lm_head"           # 冻结输出头（不推荐，会影响token生成）
+  
+  # 层级学习率衰减（可选）
+  layer_lr_decay: 1.0  # 1.0表示所有层使用相同学习率
+  
+  # 渐进式解冻（可选）
+  progressive_unfreezing: false
+
+# Training Configuration
+training:
+  output_dir: "./output/Qwen2.5-1.5B-Instruct-street-incremental-sft"
+  epochs: 2  # 增量训练通常使用较少epoch
+  batch_size: 1  # 增量训练使用较小batch size
+  eval_batch_size: 1
+  gradient_accumulation_steps: 16  # 通过梯度累积增加有效batch size
+  learning_rate: 5e-6  # 增量训练使用更小的学习率
+  weight_decay: 0.01
+  warmup_steps: 50
+  logging_steps: 10
+  save_steps: 200
+  save_total_limit: 5
+  eval_strategy: "no"  # 关闭评估，因为没有验证集
+  save_strategy: "steps"
+  load_best_model_at_end: false  # 没有验证集时设为false
+  # metric_for_best_model: "eval_loss"  # 注释掉，因为没有评估
+  # greater_is_better: false
+  num_workers: 4
+  fp16: true
+  gradient_checkpointing: true
+  group_by_length: true
+  
+  # 从检查点恢复训练（可选）
+  resume_from_checkpoint: null
+
+# DeepSpeed配置（推荐用于增量训练）
+deepspeed:
+  enabled: true
+  config_file: "./ds_config/deepspeed_incremental_sft.json"
+
+# Wandb配置
+wandb:
+  enabled: true
+  project: "UniPEFT_Incremental_SFT"
+  run_name: "Qwen2.5-1.5B-Instruct-street-incremental"
+  tags: 
+    - "incremental-sft"
+    - "qwen2.5"
+    - "street-reasoning"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: null  # 日志文件路径，null表示只输出到控制台

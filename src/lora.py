@@ -22,9 +22,9 @@ project_root = current_dir.parent
 sys.path.insert(0, str(project_root))
 sys.path.insert(0, str(current_dir))
 
-from data_processor import DataProcessorFactory
-from logger import setup_logger, log_config
-from model_utils import load_model_and_tokenizer
+from data import DataProcessorFactory
+from utils import setup_logger, log_config
+from utils import load_model_and_tokenizer
 
 
 def load_config(config_path: str) -> Dict[str, Any]:

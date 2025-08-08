@@ -1,0 +1,94 @@
+# 增量训练SFT配置文件
+# 支持在已有模型基础上进行增量微调，不使用LoRA等PEFT方法
+
+# Model Configuration
+model:
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"  # 原始预训练模型路径
+  base_model_path: null  # 可选：已有的微调模型检查点路径，如果指定则从该检查点开始增量训练
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"  # 注意：分布式训练时会自动禁用此设置
+
+# Dataset Configuration  
+dataset:
+  dataset_name: "street-reasoning-sft"
+  data_path: "/home/chenzhb/Workspaces/Datasets/Street-Reasoning-SFT/all"
+  max_length: 2048
+  dataset_config: null
+  train_split: "train"
+  eval_split: null  # This dataset only has train split
+  cache_dir: null
+  token: false
+
+# 增量训练特有配置
+incremental:
+  # 冻结的层（可选）- 指定要冻结的参数名称模式
+  freeze_layers: []
+  # 示例：冻结embedding层
+  # freeze_layers: 
+  #   - "embed_tokens"
+  #   - "embed_positions"
+  
+  # 层级学习率衰减（可选）- 对不同层使用不同学习率
+  layer_lr_decay: 1.0  # 1.0表示所有层使用相同学习率
+  # 示例：layer_lr_decay: 0.9 表示越深的层学习率越小
+  
+  # 渐进式解冻（可选）- 每个epoch解冻更多层
+  progressive_unfreezing: false
+  unfreeze_layers_per_epoch: 2
+
+# Training Configuration
+training:
+  output_dir: "./output/incremental-sft-qwen2.5-1.5b"
+  epochs: 3
+  batch_size: 2  # 增量训练通常使用较小的batch size
+  eval_batch_size: 2
+  gradient_accumulation_steps: 8  # 通过梯度累积增加有效batch size
+  learning_rate: 1e-5  # 增量训练使用较小的学习率
+  weight_decay: 0.01
+  warmup_steps: 100
+  logging_steps: 10
+  save_steps: 200  # 更频繁地保存检查点
+  save_total_limit: 5  # 保留更多检查点
+  eval_strategy: "no"  # 关闭评估，如果没有验证集
+  save_strategy: "steps"
+  load_best_model_at_end: false  # 没有验证集时设为false
+  # metric_for_best_model: "eval_loss"  # 如果有验证集可以启用
+  # greater_is_better: false
+  
+  # 从检查点恢复训练（可选）
+  resume_from_checkpoint: null  # 指定检查点路径以恢复训练
+  
+  # 硬件配置
+  fp16: true
+  bf16: false
+  gradient_checkpointing: true
+  num_workers: 4
+  group_by_length: true
+
+# DeepSpeed配置（推荐用于大模型增量训练）
+deepspeed:
+  enabled: true
+  config_file: "./ds_config/deepspeed_incremental_sft.json"
+
+# Wandb配置
+wandb:
+  enabled: true
+  project: "unipeft-incremental-sft"
+  run_name: "qwen2.5-1.5b-street-reasoning-incremental"
+  tags:
+    - "incremental-sft"
+    - "qwen2.5"
+    - "street-reasoning"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: null  # 日志文件路径，null表示只输出到控制台
+
+# 注意事项：
+# 1. 增量训练不使用PEFT，直接微调模型参数
+# 2. 建议使用较小的学习率（1e-5到5e-5）
+# 3. 可以通过freeze_layers冻结部分参数以避免灾难性遗忘
+# 4. 使用layer_lr_decay为不同层设置不同学习率
+# 5. 确保有足够的GPU内存，或使用DeepSpeed

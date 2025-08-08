@@ -17,6 +17,7 @@
 - 📊 **完整监控**: Weights & Biases集成，实时监控训练过程
 - 🔧 **模块化设计**: 易于扩展和自定义，支持快速添加新数据集类型
 - 💾 **内存优化**: 支持梯度检查点、混合精度、模型分片等优化技术
+- 🔄 **双模式训练**: 支持LoRA参数高效微调和全参数增量训练
 
 ## 🏗️ 项目结构
 
@@ -24,19 +25,29 @@
 UniPEFT/
 ├── src/                       # 源代码目录
 │   ├── __init__.py
-│   ├── main.py               # 🚀 主程序入口
-│   ├── data_processor.py     # 数据处理类
-│   ├── logger.py             # 日志工具
-│   └── model_utils.py        # 模型工具
+│   ├── lora.py               # 🚀 LoRA训练主程序
+│   ├── incremental_sft.py    # 🔄 增量训练主程序
+│   ├── data/                 # 数据处理模块
+│   │   ├── __init__.py
+│   │   └── data_processor.py
+│   └── utils/                # 工具模块
+│       ├── __init__.py
+│       ├── logger.py         # 日志工具
+│       └── model_utils.py    # 模型工具
 ├── config.yaml                # 配置文件
-├── launch.sh                  # 启动脚本
+├── launch.sh                  # LoRA训练启动脚本
+├── launch_incremental_sft.sh  # 增量训练启动脚本
 ├── README.md                  # 文档
-├── configs/                   # DeepSpeed配置
+├── docs/                      # 详细文档
+│   └── INCREMENTAL_SFT.md    # 增量训练指南
+├── ds_config/                 # DeepSpeed配置
 │   ├── deepspeed_stage2.json
 │   └── deepspeed_stage3.json
 └── examples/                  # 示例文件
     ├── sample_data.json
-    └── config_small.yaml
+    ├── config_small.yaml
+    ├── config_incremental_sft.yaml  # 增量训练配置
+    └── config_incremental_resume.yaml
 ```
 
 ## 🚀 快速开始

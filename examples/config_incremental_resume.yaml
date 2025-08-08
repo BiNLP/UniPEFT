@@ -1,0 +1,83 @@
+# 从检查点恢复增量训练配置文件
+
+# Model Configuration
+model:
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"
+  # 指定已训练的模型检查点作为基础模型
+  base_model_path: "./output/incremental-sft-qwen2.5-1.5b/checkpoint-400"
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"
+
+# Dataset Configuration  
+dataset:
+  dataset_name: "street-reasoning-sft"
+  data_path: "/home/chenzhb/Workspaces/Datasets/Street-Reasoning-SFT/all"
+  max_length: 2048
+  dataset_config: null
+  train_split: "train"
+  eval_split: null
+  cache_dir: null
+  token: false
+
+# 增量训练特有配置
+incremental:
+  # 在第二阶段训练中，可以解冻更多层
+  freeze_layers: []
+  
+  # 使用更小的学习率衰减
+  layer_lr_decay: 0.95
+  
+  # 渐进式解冻
+  progressive_unfreezing: false
+  unfreeze_layers_per_epoch: 2
+
+# Training Configuration
+training:
+  output_dir: "./output/incremental-sft-qwen2.5-1.5b-stage2"
+  epochs: 2  # 继续训练更少的epoch
+  batch_size: 2
+  eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 5e-6  # 更小的学习率
+  weight_decay: 0.01
+  warmup_steps: 50  # 更少的warmup步数
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200
+  save_total_limit: 5
+  eval_strategy: "steps"
+  save_strategy: "steps"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  
+  # 从指定检查点恢复训练
+  resume_from_checkpoint: "./output/incremental-sft-qwen2.5-1.5b/checkpoint-400"
+  
+  fp16: true
+  bf16: false
+  gradient_checkpointing: true
+  num_workers: 4
+  group_by_length: true
+
+# DeepSpeed配置
+deepspeed:
+  enabled: false
+  config_file: "./ds_config/deepspeed_stage2.json"
+
+# Wandb配置
+wandb:
+  enabled: true
+  project: "unipeft-incremental-sft"
+  run_name: "qwen2.5-1.5b-street-reasoning-incremental-stage2"
+  tags:
+    - "incremental-sft"
+    - "qwen2.5"
+    - "street-reasoning"
+    - "stage2"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: null

@@ -1,0 +1,96 @@
+# 增量训练SFT配置文件 - Street-Reasoning数据集 (激进策略)
+# 只训练最后6层，适合快速领域适应
+
+# Model Configuration
+model:
+  model_name: "/home/chenzhb/Workspaces/LLMs/Qwen2.5-1.5B-Instruct"
+  cache_dir: "./cache"
+  torch_dtype: "float16"
+  device_map: "auto"
+
+# Dataset Configuration  
+dataset:
+  dataset_name: "street"
+  data_path: "/home/chenzhb/Workspaces/Datasets/Street-Reasoning-SFT/all"
+  max_length: 2048
+  dataset_config: null
+  train_split: "train"
+  eval_split: "dev"  # 改为dev，匹配数据处理器中的键名
+  cache_dir: null
+  token: false
+
+# 增量训练配置 - 激进策略
+incremental:
+  freeze_layers: 
+    - "model.embed_tokens"     # 冻结词嵌入
+    - "model.layers.0"         # 冻结前22层，只训练最后6层
+    - "model.layers.1"
+    - "model.layers.2"
+    - "model.layers.3"
+    - "model.layers.4"
+    - "model.layers.5"
+    - "model.layers.6"
+    - "model.layers.7"
+    - "model.layers.8"
+    - "model.layers.9"
+    - "model.layers.10"
+    - "model.layers.11"
+    - "model.layers.12"
+    - "model.layers.13"
+    - "model.layers.14"
+    - "model.layers.15"
+    - "model.layers.16"
+    - "model.layers.17"
+    - "model.layers.18"
+    - "model.layers.19"
+    - "model.layers.20"
+    - "model.layers.21"
+    # 只训练 layers.22, 23, 24, 25, 26, 27
+  layer_lr_decay: 1.0  # 使用层级学习率衰减
+  progressive_unfreezing: false
+
+# Training Configuration
+training:
+  output_dir: "./output/Qwen2.5-1.5B-street-incremental-aggressive"
+  epochs: 5  # 可以训练更多epoch，因为冻结了大部分层
+  batch_size: 2  # 可以使用更大batch size
+  eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 1e-6 # 更大的学习率，因为只训练少数层
+  weight_decay: 0.01
+  warmup_steps: 50
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200  # 恢复评估步数
+  save_total_limit: 3
+  eval_strategy: "steps"  # 恢复评估策略
+  save_strategy: "steps"
+  load_best_model_at_end: true  # 恢复最佳模型加载
+  metric_for_best_model: "eval_loss"  # 恢复评估指标
+  greater_is_better: false  # 恢复评估方向
+  num_workers: 4
+  fp16: true
+  gradient_checkpointing: true
+  group_by_length: true
+  resume_from_checkpoint: null
+
+# DeepSpeed配置
+deepspeed:
+  enabled: true
+  config_file: "./ds_config/deepspeed_incremental_sft.json"
+
+# Wandb配置
+wandb:
+  enabled: true
+  project: "UniPEFT"
+  run_name: "Qwen2.5-1.5B-street-incremental-aggressive"
+  tags: 
+    - "incremental-sft"
+    - "qwen2.5"
+    - "street-reasoning"
+    - "aggressive"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: null

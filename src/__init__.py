@@ -2,7 +2,7 @@
 UniPEFT - Universal Parameter-Efficient Fine-Tuning Framework
 
 A modular and extensible framework for fine-tuning Large Language Models using 
-Parameter-Efficient Fine-Tuning (PEFT) techniques like LoRA.
+Parameter-Efficient Fine-Tuning (PEFT) techniques like LoRA and full fine-tuning.
 
 Key Features:
 - Support for multiple dataset formats (Alpaca, Conversation, Custom, HuggingFace)
@@ -10,17 +10,17 @@ Key Features:
 - DeepSpeed integration for multi-GPU training
 - Weights & Biases logging
 - Modular design for easy extension
+- Dual training modes: LoRA and Incremental SFT
 
 Quick Start:
 1. Install dependencies: pip install -r requirements.txt
-2. Configure your training in config.yaml
-3. Run training: python main.py --config config.yaml
+2. For LoRA training: ./launch.sh -c config.yaml
+3. For Incremental SFT: ./launch_incremental_sft.sh -c config_incremental_sft.yaml
 
 For more detailed usage instructions, see the documentation.
 """
 
-from .main import main, PEFTTrainer, Config
-from .data_processor import (
+from .data import (
     BaseDataProcessor, 
     AlpacaDataProcessor, 
     ConversationDataProcessor,
@@ -28,16 +28,13 @@ from .data_processor import (
     HuggingFaceDataProcessor,
     DataProcessorFactory
 )
-from .logger import setup_logger, setup_wandb, log_training_info
-from .model_utils import load_model_and_tokenizer, get_model_info, print_model_info
+from .utils import setup_logger, log_config
+from .utils import load_model_and_tokenizer, get_model_info, print_model_info
 
 __version__ = "1.0.0"
 __author__ = "Zhenbin Chen"
 
 __all__ = [
-    'main',
-    'PEFTTrainer', 
-    'Config',
     'BaseDataProcessor',
     'AlpacaDataProcessor',
     'ConversationDataProcessor', 
@@ -45,8 +42,7 @@ __all__ = [
     'HuggingFaceDataProcessor',
     'DataProcessorFactory',
     'setup_logger',
-    'setup_wandb',
-    'log_training_info',
+    'log_config',
     'load_model_and_tokenizer',
     'get_model_info',
     'print_model_info'

@@ -30,10 +30,10 @@ export CUDA_VISIBLE_DEVICES=0,1  # Adjust based your setup
 # Launch training
 if [ "$NUM_GPUS" -eq 1 ]; then
     echo "Launching single-GPU training..."
-    python src/main.py --config "$CONFIG_PATH"
+    python src/lora.py --config "$CONFIG_FILE"
 else
     echo "Launching multi-GPU training with DeepSpeed..."
-    deepspeed --num_gpus="$NUM_GPUS" src/main.py --config "$CONFIG_PATH"
+    deepspeed --num_gpus="$NUM_GPUS" src/lora.py --config "$CONFIG_PATH"
 fi
 
 echo "Training completed!"
