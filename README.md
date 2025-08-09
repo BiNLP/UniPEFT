@@ -4,6 +4,8 @@
 
 一个模块化且可扩展的大语言模型微调框架，使用PEFT（参数高效微调）技术如LoRA进行训练。
 
+[**🇺🇸 English README**](README_EN.md) | [**🇨🇳 中文文档**](README.md)
+
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -23,46 +25,74 @@
 
 ```
 UniPEFT/
-├── src/                       # 源代码目录
+├── README.md                          # 🇨🇳 中文文档
+├── README_EN.md                       # 🇺🇸 英文文档
+├── LICENSE                            # MIT许可证
+├── requirements.txt                   # 项目依赖
+├── pyproject.toml                     # 项目配置
+├── 
+├── src/                              # 📦 源代码目录
 │   ├── __init__.py
-│   ├── lora.py               # 🚀 LoRA训练主程序
-│   ├── incremental_sft.py    # 🔄 增量训练主程序
-│   ├── data/                 # 数据处理模块
+│   ├── lora.py                       # 🎯 LoRA训练主程序
+│   ├── incremental_sft.py            # 🔄 增量SFT训练主程序
+│   ├── data/                         # 📊 数据处理模块
 │   │   ├── __init__.py
-│   │   └── data_processor.py
-│   └── utils/                # 工具模块
-│       ├── __init__.py
-│       ├── logger.py         # 日志工具
-│       └── model_utils.py    # 模型工具
-├── config.yaml                # 配置文件
-├── launch.sh                  # LoRA训练启动脚本
-├── launch_incremental_sft.sh  # 增量训练启动脚本
-├── README.md                  # 文档
-├── docs/                      # 详细文档
-│   └── INCREMENTAL_SFT.md    # 增量训练指南
-├── ds_config/                 # DeepSpeed配置
-│   ├── deepspeed_stage2.json
-│   └── deepspeed_stage3.json
-└── examples/                  # 示例文件
-    ├── sample_data.json
-    ├── config_small.yaml
-    ├── config_incremental_sft.yaml  # 增量训练配置
-    └── config_incremental_resume.yaml
+│   │   └── data_processor.py         # 数据处理器工厂
+│   ├── utils/                        # 🛠️ 工具模块
+│   │   ├── __init__.py
+│   │   └── logger.py                 # 日志工具
+│   └── model/                        # 🤖 模型相关工具
+│       ├── model_utils.py            # 模型加载工具
+│       ├── merge_lora_weights.py     # LoRA权重合并脚本
+│       └── simple_merge_lora.py      # 简单合并脚本
+│
+├── scripts/                          # 📜 启动脚本
+│   ├── launch_lora.sh                # LoRA训练启动脚本
+│   └── launch_incremental.sh         # 增量训练启动脚本
+│
+├── examples/                         # 📝 配置示例
+│   ├── sample_data.json              # 样本数据
+│   ├── lora/                         # LoRA配置示例
+│   │   ├── config_small.yaml         # 小规模训练配置
+│   │   ├── config_multi_gpu.yaml     # 多GPU训练配置
+│   │   ├── config_hf_alpaca.yaml     # HuggingFace Alpaca数据集
+│   │   ├── config_hf_dolly.yaml      # HuggingFace Dolly数据集
+│   │   ├── config_custom_csv.yaml    # 自定义CSV数据
+│   │   └── config_custom_street.yaml # 自定义街道推理数据
+│   └── incremental/                  # 增量训练配置示例
+│       ├── config_incremental_sft.yaml     # 基础增量SFT配置
+│       ├── config_incremental_street.yaml  # 街道推理增量训练
+│       └── config_incremental_resume.yaml  # 恢复训练配置
+│
+├── docs/                             # 📚 详细文档
+│   ├── INCREMENTAL_SFT.md            # 增量训练指南
+│   └── FREEZE_LAYERS_GUIDE.md        # 层冻结指南
+│
+├── ds_config/                        # ⚡ DeepSpeed配置
+│   ├── deepspeed_stage2.json         # Stage 2 ZeRO配置
+│   ├── deepspeed_stage3.json         # Stage 3 ZeRO配置
+│   └── deepspeed_incremental_sft.json # 增量训练专用配置
+│
+├── output/                           # 💾 训练输出目录
+├── cache/                            # 🗄️ 缓存目录
+├── logs/                             # 📝 日志文件
+└── wandb/                            # 📈 Weights & Biases日志
 ```
 
 ## 🚀 快速开始
 
 ### 📋 环境要求
 
-- Python 3.8+
-- CUDA 11.8+ (推荐)
+- Python = 3.11
+- CUDA >= 12.1 (推荐)
+- torch = 2.6.0
 - 8GB+ GPU显存 (最小配置)
 
 ### 📦 安装
 
 ```bash
 # 克隆项目
-git clone https://github.com/YOUR_USERNAME/UniPEFT.git
+git clone https://github.com/BiNLP/UniPEFT.git
 cd UniPEFT
 
 # 安装依赖
