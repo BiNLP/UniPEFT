@@ -51,14 +51,14 @@ incremental:
 
 # Training Configuration
 training:
-  output_dir: "./output/Qwen2.5-1.5B-street-incremental-aggressive"
-  epochs: 5  # 可以训练更多epoch，因为冻结了大部分层
+  output_dir: "./output/Qwen2.5-1.5B-street-incremental-sft-lr1e2"
+  epochs: 10  # 可以训练更多epoch，因为冻结了大部分层
   batch_size: 2  # 可以使用更大batch size
   eval_batch_size: 2
   gradient_accumulation_steps: 8
-  learning_rate: 1e-6 # 更大的学习率，因为只训练少数层
+  learning_rate: 1e-2 # 大幅提高学习率，原来1e-6太小了
   weight_decay: 0.01
-  warmup_steps: 50
+  warmup_steps: 200
   logging_steps: 10
   save_steps: 200
   eval_steps: 200  # 恢复评估步数
@@ -83,7 +83,7 @@ deepspeed:
 wandb:
   enabled: true
   project: "UniPEFT"
-  run_name: "Qwen2.5-1.5B-street-incremental-aggressive"
+  run_name: "Qwen2.5-1.5B-street-incremental-sft"
   tags: 
     - "incremental-sft"
     - "qwen2.5"

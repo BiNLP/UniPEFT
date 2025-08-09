@@ -1,16 +1,13 @@
 #!/bin/bash
 
-# UniPEFT Incremental SFT Launch Script
-# Usage: ./launch_incremental_sft.sh [config_path] [num_gpus]
-
 set -e
 
 # Default values
-CONFIG_PATH=${1:-"examples/config_incremental_sft.yaml"}
-NUM_GPUS=${2:-1}
+CONFIG_PATH=/home/chenzhb/Workspaces/UniPEFT/examples/lora/config_custom_street.yaml
+NUM_GPUS=2
 
 echo "================================"
-echo "🚀 UniPEFT Incremental SFT Training"
+echo "🚀 UniPEFT Training Launcher"
 echo "================================"
 echo "Config: $CONFIG_PATH"
 echo "GPUs: $NUM_GPUS"
@@ -22,17 +19,18 @@ if [ ! -f "$CONFIG_PATH" ]; then
     exit 1
 fi
 
+
 # Set environment variables for better performance
 export TOKENIZERS_PARALLELISM=false
-export PYTHONPATH="${PYTHONPATH}:$(pwd)/src"
+export CUDA_VISIBLE_DEVICES=0,1  # Adjust based your setup
 
 # Launch training
 if [ "$NUM_GPUS" -eq 1 ]; then
     echo "Launching single-GPU training..."
-    python src/incremental_sft.py --config "$CONFIG_PATH"
+    python src/lora.py --config "$CONFIG_FILE"
 else
     echo "Launching multi-GPU training with DeepSpeed..."
-    deepspeed --num_gpus="$NUM_GPUS" src/incremental_sft.py --config "$CONFIG_PATH"
+    deepspeed --num_gpus="$NUM_GPUS" src/lora.py --config "$CONFIG_PATH"
 fi
 
 echo "Training completed!"

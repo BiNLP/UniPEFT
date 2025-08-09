@@ -13,7 +13,7 @@ from typing import Optional, Dict, Any
 
 import yaml
 import torch
-from transformers import Trainer, TrainingArguments, DataCollatorForSeq2Seq
+from transformers import Trainer, TrainingArguments, DataCollatorForLanguageModeling
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # 添加当前目录到Python路径
@@ -24,7 +24,7 @@ sys.path.insert(0, str(current_dir))
 
 from data import DataProcessorFactory
 from utils import setup_logger, log_config
-from utils import load_model_and_tokenizer
+from model import load_model_and_tokenizer
 
 
 class IncrementalSFTTrainer:
@@ -87,6 +87,7 @@ class IncrementalSFTTrainer:
                 tokenizer=self.tokenizer,
                 data_path=dataset_config['data_path'],
                 max_length=dataset_config.get('max_length', 512),
+                training_mode="causal",  # 增量训练使用因果语言建模
                 **{k: v for k, v in dataset_config.items() 
                    if k not in ['dataset_name', 'data_path', 'max_length']}
             )
@@ -105,11 +106,13 @@ class IncrementalSFTTrainer:
             self.logger.info(f"训练集大小: {len(self.train_dataset)}")
             
             # 4. 设置数据整理器
-            self.data_collator = DataCollatorForSeq2Seq(
+            # 使用transformers提供的标准DataCollatorForLanguageModeling
+            # 这个数据整理器专门用于因果语言建模，会自动处理padding和labels
+            self.data_collator = DataCollatorForLanguageModeling(
                 tokenizer=self.tokenizer,
-                model=self.model,
-                padding=True,
-                return_tensors="pt"
+                mlm=False,  # 不使用MLM（masked language modeling），而是用因果语言建模
+                pad_to_multiple_of=None,  # 不需要padding到特定倍数
+                return_tensors="pt"  # 返回PyTorch张量
             )
             
             # 5. 设置训练参数和创建训练器
@@ -161,7 +164,7 @@ class IncrementalSFTTrainer:
             checkpoint_path,
             trust_remote_code=True,
             padding_side="right",
-            model_max_length=self.config['dataset'].get('max_length', 512)
+            model_max_length=self.config['dataset'].get('max_length', 1024)
         )
         
         # 添加pad token如果缺失
@@ -265,9 +268,9 @@ class IncrementalSFTTrainer:
                 if total_layer_params > 0:
                     frozen_ratio = status["frozen"] / total_layer_params * 100
                     if frozen_ratio == 100:
-                        self.logger.info(f"📊 Layer {layer_num}: 完全冻结 ({status['frozen']}/{total_layer_params})")
+                        self.logger.info(f"🔒  Layer {layer_num}: 完全冻结 ({status['frozen']}/{total_layer_params})")
                     elif frozen_ratio == 0:
-                        self.logger.info(f"📊 Layer {layer_num}: 完全训练 ({status['trainable']}/{total_layer_params})")
+                        self.logger.info(f"🔥  Layer {layer_num}: 完全训练 ({status['trainable']}/{total_layer_params})")
                     else:
                         self.logger.info(f"📊 Layer {layer_num}: 部分冻结 (冻结:{status['frozen']}, 训练:{status['trainable']})")
         

@@ -12,7 +12,7 @@ dataset:
   max_length: 2048
   dataset_config: null
   train_split: "train"
-  eval_split: null  # This dataset only has train split
+  eval_split: "dev"  # This dataset only has train split
   cache_dir: null
   token: false  # 使用新的token参数替代use_auth_token
 
@@ -34,7 +34,7 @@ peft:
 # Training Configuration
 training:
   output_dir: "./output/Qwen2.5-1.5B-Instruct-street-lora"
-  epochs: 3
+  epochs: 4
   batch_size: 4
   eval_batch_size: 4
   gradient_accumulation_steps: 4
@@ -63,7 +63,7 @@ deepspeed:
 # Logging and monitoring
 wandb:
   enabled: true  # 使用 Trainer 内置的 wandb 支持
-  project: "UniPEFT_Lora"
+  project: "UniPEFT"
   run_name: "Qwen2.5-1.5B-Instruct-street-lora"
   tags: ["lora", "qwen"]
 
@@ -71,7 +71,7 @@ logging:
   level: "INFO"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
   file: "logs/training.log"
-wandb_project: "UniPEFT_Lora"
+wandb_project: "UniPEFT"
 wandb_run_name: "Qwen2.5-1.5B-Instruct-street-lora"
 
 # Hardware Configuration

@@ -24,7 +24,7 @@ sys.path.insert(0, str(current_dir))
 
 from data import DataProcessorFactory
 from utils import setup_logger, log_config
-from utils import load_model_and_tokenizer
+from model import load_model_and_tokenizer
 
 
 def load_config(config_path: str) -> Dict[str, Any]:
